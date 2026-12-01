@@ -75,6 +75,12 @@ npm run dev
 
 To switch back to Firebase, set `VITE_LOCAL_ONLY=false`, fill in the Firebase values in `.env.local`, and recreate the container (`docker compose up -d --force-recreate`).
 
+### Google sign-in (optional)
+
+Enable Google under *Authentication → Sign-in method* in the Firebase console. Sign in with your password first, then click **Link Google** once in the header. Afterwards **Sign in with Google** uses the same account, so the Firestore rules need no changes.
+
+Signing in with Google before linking creates a separate Firebase user that the rules deny. If that happens, sign out, sign in with your password, link Google, then try again.
+
 ## Scripts
 
 ```bash

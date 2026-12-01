@@ -3,12 +3,13 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 
 export function Login() {
-  const { user, login } = useAuth();
+  const { user, login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   if (user) return <Navigate to="/" replace />;
 
@@ -23,6 +24,19 @@ export function Login() {
       setError(err instanceof Error ? err.message : "Sign-in failed");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleGoogle() {
+    setError("");
+    setGoogleLoading(true);
+    try {
+      await loginWithGoogle();
+      navigate("/", { replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Google sign-in failed");
+    } finally {
+      setGoogleLoading(false);
     }
   }
 
@@ -81,6 +95,18 @@ export function Login() {
             {loading ? "Signing in…" : "Sign in"}
           </button>
         </form>
+
+        <button
+          type="button"
+          onClick={() => void handleGoogle()}
+          disabled={googleLoading || loading}
+          className="mt-4 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+        >
+          {googleLoading ? "Signing in…" : "Sign in with Google"}
+        </button>
+        <p className="mt-3 text-center text-xs text-zinc-500 dark:text-zinc-400">
+          First time? Sign in with your password and use “Link Google” in the header.
+        </p>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { localOnly } from "../lib/mode";
@@ -10,7 +11,18 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
   }`;
 
 export function Header() {
-  const { user, logout } = useAuth();
+  const { user, logout, linkGoogle } = useAuth();
+  const [linkError, setLinkError] = useState("");
+  const canLinkGoogle = !!user && !user.providerData.some((p) => p.providerId === "google.com");
+
+  async function handleLink() {
+    setLinkError("");
+    try {
+      await linkGoogle();
+    } catch (err) {
+      setLinkError(err instanceof Error ? err.message : "Could not link Google");
+    }
+  }
 
   return (
     <header className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
@@ -24,6 +36,15 @@ export function Header() {
         <NavLink to="/flow" className={linkClass}>
           Flow
         </NavLink>
+        {!localOnly && canLinkGoogle && (
+          <button
+            type="button"
+            onClick={() => void handleLink()}
+            className="rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+          >
+            Link Google
+          </button>
+        )}
         {localOnly ? (
           <span className="rounded-full bg-zinc-100 px-2 py-1 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
             Local mode
@@ -43,6 +64,9 @@ export function Header() {
           </span>
         )}
       </div>
+      {linkError && (
+        <p className="mx-auto max-w-6xl px-4 pb-2 text-xs text-red-600 dark:text-red-400">{linkError}</p>
+      )}
     </header>
   );
 }
